@@ -121,7 +121,7 @@ class NLIConfig(PretrainedConfig):
     @classmethod
     def from_backbone(cls, backbone_name, nclass=3, **overrides):
         src = AutoConfig.from_pretrained(backbone_name)
-        return cls(
+        params = dict(
             vocab_size=src.vocab_size,
             hidden_size=src.hidden_size,
             nclass=nclass,
@@ -137,8 +137,9 @@ class NLIConfig(PretrainedConfig):
             layer_norm_eps=src.layer_norm_eps,
             pad_token_id=src.pad_token_id if src.pad_token_id is not None else 0,
             sep_token_id=getattr(src, "sep_token_id", None) or 102,
-            **overrides,
         )
+        params.update(overrides)
+        return cls(**params)
 
 
 class NLI(PreTrainedModel):

@@ -103,9 +103,21 @@ def main():
     parser.add_argument("--warmup_ratio", type=float, default=0.1)
     parser.add_argument("--max_length", type=int, default=MAX_LENGTH)
     parser.add_argument("--max_train_samples", type=int, default=0)
-    parser.add_argument("--num_proc", type=int, default=4)
+    parser.add_argument("--num_proc", type=int, default=1)
+    parser.add_argument("--allow_cpu", action="store_true")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
+
+    if not torch.cuda.is_available():
+        if not args.allow_cpu:
+            raise RuntimeError(
+                "Khong tim thay GPU (CUDA)! Tren Colab hay vao menu: "
+                "Runtime -> Change runtime type -> Hardware accelerator -> chon GPU (T4/L4/A100), "
+                "sau do chay lai tu Cell 1."
+            )
+        print("WARNING: Dang chay tren CPU (rat cham)!")
+    else:
+        print(f"GPU detected: {torch.cuda.get_device_name(0)}")
 
     dataset_names = [d.strip().lower() for d in args.datasets.split(",") if d.strip()]
     print(f"Backbone: {args.backbone} | Datasets: {dataset_names}")
@@ -133,17 +145,20 @@ def main():
             "labels": batch["label"],
         }
 
+    map_num_proc = args.num_proc if args.num_proc > 1 else None
     train_set = train_raw.map(
         preprocess,
         batched=True,
-        num_proc=args.num_proc,
+        batch_size=4096,
+        num_proc=map_num_proc,
         remove_columns=train_raw.column_names,
         desc="Tokenizing train",
     )
     val_set = val_raw.map(
         preprocess,
         batched=True,
-        num_proc=args.num_proc,
+        batch_size=4096,
+        num_proc=map_num_proc,
         remove_columns=val_raw.column_names,
         desc="Tokenizing val",
     )

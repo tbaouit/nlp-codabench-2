@@ -1,0 +1,35 @@
+# Model weights & checkpoints (too large for GitHub)
+MODEL/
+NLIMODEL/
+runs/
+checkpoints/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Submission archives
+*.zip
+*.tar.gz
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Datasets / caches
+.cache/
+wandb/
+*.arrow
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
